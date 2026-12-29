@@ -1,0 +1,23 @@
+# Gradle / build outputs
+.gradle/
+build/
+*/build/
+.kotlin/
+
+# Local machine config
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Signing material
+*.jks
+*.keystore
+
+# Built artifacts
+*.apk
+*.aab
+
+# Misc
+.DS_Store

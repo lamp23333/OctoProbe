@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      系统栏图标明暗。
+
+      为什么单独做成主题而不是运行时设 WindowInsetsController：
+      本机（OriginOS / Android 17）在「targetSdk 37 强制 edge-to-edge + 透明状态栏」下，
+      运行时 isAppearanceLightStatusBars 会被接受（读回 true、dumpsys 也显示 LIGHT_STATUS_BAR），
+      但 systemui 实际渲染不跟随；只有窗口创建时由主题带进去的 windowLightStatusBar 才生效。
+      因此由 MainActivity 在 super.onCreate 之前用 theme.applyStyle() 按 App 当前明暗选一份，
+      App 内切换深浅色时重建 Activity 使新主题生效。
+    -->
+    <style name="OctoBarsLight">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="OctoBarsDark">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
