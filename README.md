@@ -1,6 +1,18 @@
-# OctoProbe
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" width="104" alt="OctoProbe logo">
+  </picture>
+</p>
 
-简体中文 ｜ [English](README.en.md)
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
+    <img src="assets/wordmark-light.svg" width="330" alt="OctoProbe">
+  </picture>
+</h1>
+
+<p align="center">简体中文 ｜ <a href="README.en.md">English</a></p>
 
 一个用来探测 GitHub 相关站点连通性的小工具：并发访问 30 个域名，按 DNS / TCP / TLS / HTTP 四段分别计时，看解析、握手、响应到底慢在哪一段。
 同时，它也是我用来试验 **Material 3 Expressive** 组件与动效的试验场（弹簧按压、形状变形、形变开关、折叠顶栏、径向退场启动动画等）。

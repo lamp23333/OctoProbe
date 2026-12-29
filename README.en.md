@@ -1,6 +1,18 @@
-# OctoProbe
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" width="104" alt="OctoProbe logo">
+  </picture>
+</p>
 
-[简体中文](README.md) ｜ English
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
+    <img src="assets/wordmark-light.svg" width="330" alt="OctoProbe">
+  </picture>
+</h1>
+
+<p align="center"><a href="README.md">简体中文</a> ｜ English</p>
 
 A small Android tool for probing the reachability of GitHub-related endpoints: it concurrently visits 30 hosts and breaks each request down into DNS / TCP / TLS / HTTP timings, so you can see which stage is slow.
 It doubles as my sandbox for experimenting with **Material 3 Expressive** components and motion (spring press feedback, shape morphing, morph switch, collapsible top bar, radial-exit splash, etc.).
