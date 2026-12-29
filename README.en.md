@@ -8,7 +8,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-    <img src="assets/wordmark-light.svg" width="330" alt="OctoProbe">
+    <img src="assets/wordmark-light.svg" width="260" alt="OctoProbe">
   </picture>
 </h1>
 
