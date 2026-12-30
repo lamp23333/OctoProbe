@@ -1,4 +1,189 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OctoProbe</string>
+
+    <!-- 分类 -->
+    <string name="cat_web">网页</string>
+    <string name="cat_api">API</string>
+    <string name="cat_asset">静态资源</string>
+    <string name="cat_file">文件</string>
+    <string name="cat_media">图片</string>
+    <string name="cat_pkg">制品</string>
+    <string name="cat_service">服务</string>
+
+    <!-- 站点：github.com -->
+    <string name="site_github_title">GitHub 主站</string>
+    <string name="site_github_note">网页、仓库页、README 渲染入口</string>
+    <string name="site_api_title">GitHub API</string>
+    <string name="site_api_note">App 与 CI 使用的 REST 接口</string>
+    <string name="site_gist_title">Gist</string>
+    <string name="site_gist_note">代码片段托管</string>
+    <string name="site_docs_title">官方文档</string>
+    <string name="site_docs_note">文档站</string>
+    <string name="site_education_title">教育版</string>
+    <string name="site_education_note">Student Pack 申请</string>
+    <string name="site_support_title">支持中心</string>
+    <string name="site_support_note">工单与帮助</string>
+    <string name="site_status_title">状态页</string>
+    <string name="site_status_note">官方故障公告</string>
+    <string name="site_pages_title">GitHub Pages</string>
+    <string name="site_pages_note">用户站点</string>
+    <string name="site_raw_title">Raw 文件</string>
+    <string name="site_raw_note">仓库原始文件；README 内相对图片的最终落点</string>
+    <string name="site_camo_title">Camo 图片代理</string>
+    <string name="site_camo_note">README 中所有外链图片的实际出口</string>
+    <string name="site_avatars_title">头像服务</string>
+    <string name="site_avatars_note">用户与组织头像</string>
+    <string name="site_userimages_title">用户图片（旧）</string>
+    <string name="site_userimages_note">历史 issue / README 图片</string>
+    <string name="site_privuserimages_title">私有用户图片</string>
+    <string name="site_privuserimages_note">新版附件的跳转目标</string>
+    <string name="site_objects_title">对象存储</string>
+    <string name="site_objects_note">Release 资源、归档文件</string>
+    <string name="site_releaseassets_title">Release 资源</string>
+    <string name="site_releaseassets_note">发行版附件</string>
+    <string name="site_lfs_title">LFS 媒体</string>
+    <string name="site_lfs_note">Git LFS 内容分发</string>
+    <string name="site_codeload_title">源码打包</string>
+    <string name="site_codeload_note">zip / tar 归档下载</string>
+    <string name="site_containers_title">容器层</string>
+    <string name="site_containers_note">镜像层数据</string>
+    <string name="site_assets_title">前端静态资源</string>
+    <string name="site_assets_note">CSS / JS / 字体</string>
+    <string name="site_telemetry_title">遥测收集</string>
+    <string name="site_telemetry_note">页面埋点上报</string>
+    <string name="site_alive_title">在线保活</string>
+    <string name="site_alive_note">WebSocket 长连接</string>
+    <string name="site_uploads_title">上传服务</string>
+    <string name="site_uploads_note">Release / 附件上传</string>
+    <string name="site_ghcr_title">容器镜像</string>
+    <string name="site_ghcr_note">GitHub Container Registry</string>
+    <string name="site_npmpkg_title">npm 包</string>
+    <string name="site_npmpkg_note">GitHub Packages · npm</string>
+    <string name="site_mavenpkg_title">Maven 包</string>
+    <string name="site_mavenpkg_note">GitHub Packages · Maven</string>
+    <string name="site_rubygemspkg_title">RubyGems 包</string>
+    <string name="site_rubygemspkg_note">GitHub Packages · RubyGems</string>
+    <string name="site_copilotapi_title">Copilot API</string>
+    <string name="site_copilotapi_note">Copilot 模型接口</string>
+    <string name="site_copilotproxy_title">Copilot 代理</string>
+    <string name="site_copilotproxy_note">Copilot 请求转发</string>
+    <string name="site_shields_title">shields.io</string>
+    <string name="site_shields_note">README 徽章服务（外链）</string>
+    <string name="site_jsdelivr_title">jsDelivr</string>
+    <string name="site_jsdelivr_note">常用 CDN 图源 / 加速</string>
+
+    <!-- 失败原因 -->
+    <string name="err_dns">DNS 解析失败</string>
+    <string name="err_timeout">超时</string>
+    <string name="err_tls">TLS 握手失败</string>
+    <string name="err_refused">连接被拒绝</string>
+
+    <!-- 通用动作 -->
+    <string name="action_settings">设置</string>
+    <string name="action_refresh">立即检测</string>
+    <string name="action_back">返回</string>
+
+    <!-- 分页栏 -->
+    <string name="filter_all">全部 %1$d</string>
+    <string name="filter_problem">异常 %1$d</string>
+    <string name="filter_stable">可用 %1$d</string>
+
+    <!-- 统计 -->
+    <string name="stat_ok">可用</string>
+    <string name="stat_slow">偏慢</string>
+    <string name="stat_error">异常</string>
+    <string name="stat_down">不可达</string>
+    <string name="hero_checking">正在检测 %1$d/%2$d</string>
+    <string name="hero_round">第 %1$d 轮 · %2$d ms</string>
+    <string name="hero_updated">更新 %1$s</string>
+
+    <!-- 列表行与空状态 -->
+    <string name="row_ip">解析 IP：%1$s</string>
+    <string name="row_error">错误：%1$s</string>
+    <string name="empty_title">这一类目前没有站点</string>
+    <string name="empty_desc">检测完成后，符合条件的结果会出现在这里</string>
+
+    <!-- 设置页 -->
+    <string name="settings_title">设置</string>
+    <string name="section_check">检测</string>
+    <string name="section_appearance">外观</string>
+    <string name="section_about">关于</string>
+    <string name="set_auto_title">自动检测</string>
+    <string name="set_auto_desc">按间隔自动重测，卡片条保留上一轮结果</string>
+    <string name="set_interval">检测间隔</string>
+    <string name="set_concurrency">并发数</string>
+    <string name="set_timeout">单站超时</string>
+    <string name="set_accent">主色</string>
+    <string name="set_dynamic">壁纸取色</string>
+    <string name="set_theme">主题</string>
+    <string name="set_language">语言</string>
+    <string name="set_strip_title">显示阶段条</string>
+    <string name="set_strip_desc">卡片底部的 DNS / TCP / TLS / HTTP 耗时条</string>
+    <string name="set_haptic_title">震动反馈</string>
+    <string name="set_haptic_desc">点击重测、切换分页与设置项时轻震</string>
+    <string name="set_about_octo">关于 OctoProbe</string>
+    <string name="unit_seconds">%1$d 秒</string>
+    <string name="unit_parallel">%1$d 个并发</string>
+    <string name="interval_5min">5 分钟</string>
+
+    <!-- 主题与语言 -->
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="language_native_zh_hans">简体中文</string>
+    <string name="language_native_en">English</string>
+    <string name="language_native_ja">日本語</string>
+    <string name="language_native_zh_hant">繁體中文</string>
+
+    <!-- 主色 -->
+    <string name="accent_indigo">靛蓝</string>
+    <string name="accent_blue">蓝</string>
+    <string name="accent_sky">天蓝</string>
+    <string name="accent_cyan">青</string>
+    <string name="accent_teal">蓝绿</string>
+    <string name="accent_green">绿</string>
+    <string name="accent_lime">青柠</string>
+    <string name="accent_yellow">黄</string>
+    <string name="accent_amber">琥珀</string>
+    <string name="accent_orange">橙</string>
+    <string name="accent_red">红</string>
+    <string name="accent_rose">玫红</string>
+    <string name="accent_purple">紫</string>
+    <string name="accent_slate">灰蓝</string>
+    <string name="accent_ink">墨</string>
+    <string name="accent_custom">自定义 #%1$06X</string>
+    <string name="accent_pick">取色</string>
+    <string name="accent_dynamic_desc">采用系统取色（Material You），从系统壁纸取主色；开启后上面的调色板不生效</string>
+    <string name="accent_preset">预设</string>
+
+    <!-- 关于 -->
+    <string name="about_tagline">GitHub 连通性检测</string>
+    <string name="about_version">版本</string>
+    <string name="about_package">包名</string>
+    <string name="about_sites">检测站点</string>
+    <string name="about_sites_count">%1$d 个</string>
+    <string name="about_repo">GitHub 仓库</string>
+    <string name="about_credit">由 lamp23333 开发，归属于 Project Uranus</string>
+
+    <!-- 数据导出 / 数据接口 -->
+    <string name="section_data">数据</string>
+    <string name="set_export_title">导出检测结果（JSON）</string>
+    <string name="export_done">已导出</string>
+    <string name="export_failed">导出失败</string>
+    <string name="set_api_title">数据接口</string>
+    <string name="set_api_desc">只读 ContentProvider；开启后本机应用与 adb shell 可读取检测结果，关闭时查询会返回 SecurityException；数据只在查询时生成，应用不常驻</string>
+    <string name="set_api_on">已开启</string>
+    <string name="set_api_off">已关闭</string>
+    <string name="set_api_usage">接口用法</string>
+    <string name="api_usage_title">数据接口</string>
+    <string name="api_usage_section_endpoints">端点</string>
+    <string name="api_usage_section_cmd">命令示例</string>
+    <string name="api_desc_probes">每个站点一行：状态、各阶段耗时、总耗时、HTTP 码、IP、历史</string>
+    <string name="api_desc_probe">单个站点，把 &lt;host&gt; 换成域名（如 github.com）</string>
+    <string name="api_desc_meta">轮次、汇总计数与时间</string>
+    <string name="api_desc_json">整份 JSON（单列 json）</string>
+    <string name="api_cmd_query">adb shell content query --uri content://com.valency.octoprobe.probes/probes</string>
+    <string name="api_cmd_query_host">content query --uri content://com.valency.octoprobe.probes/probes/github.com</string>
+    <string name="api_cmd_meta">content query --uri content://com.valency.octoprobe.probes/meta</string>
 </resources>

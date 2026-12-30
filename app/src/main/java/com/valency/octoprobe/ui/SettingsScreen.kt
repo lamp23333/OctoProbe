@@ -1,6 +1,13 @@
 package com.valency.octoprobe.ui
 
 import kotlinx.coroutines.launch
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
+import com.valency.octoprobe.state.ProbeSnapshot
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
@@ -116,15 +123,18 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import com.valency.octoprobe.R
 import com.valency.octoprobe.ThemeTransition
 import com.valency.octoprobe.data.GitHubSites
+import com.valency.octoprobe.state.AppLanguage
 import com.valency.octoprobe.state.AppSettings
 import com.valency.octoprobe.state.ThemeMode
 import com.valency.octoprobe.util.Haptics
 
 /** 设置里的二级页面。 */
-enum class SettingsPage { INTERVAL, CONCURRENCY, TIMEOUT, THEME, ACCENT, ABOUT }
+enum class SettingsPage { INTERVAL, CONCURRENCY, TIMEOUT, THEME, LANGUAGE, ACCENT, ABOUT, API }
 
 private val BlockGap = 2.dp
 private val BigCorner = 24.dp
@@ -140,45 +150,64 @@ private fun blockShape(index: Int, count: Int): Shape {
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onOpenPage: (SettingsPage) -> Unit) {
     val context = LocalContext.current
-    SettingsScaffold(title = "设置", onBack = onBack) { collapse ->
-        SectionLabel("检测", collapseTop = collapse)
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                val json = ProbeSnapshot.readJson(context)
+                val out = context.contentResolver.openOutputStream(uri) ?: error("no stream")
+                out.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            }.isSuccess
+            Toast.makeText(
+                context,
+                if (ok) R.string.export_done else R.string.export_failed,
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+    SettingsScaffold(title = stringResource(R.string.settings_title), onBack = onBack) { collapse ->
+        SectionLabel(stringResource(R.string.section_check), collapseTop = collapse)
         Blocks(count = 4) { i, shape ->
             when (i) {
                 0 -> SwitchBlock(
                     shape = shape,
-                    title = "自动检测",
-                    desc = "按间隔自动重测，卡片条保留上一轮结果",
+                    title = stringResource(R.string.set_auto_title),
+                    desc = stringResource(R.string.set_auto_desc),
                     checked = AppSettings.autoRefresh,
                     onChange = {
                         Haptics.tick(context)
                         AppSettings.updateAutoRefresh(it)
                     },
                 )
-                1 -> NavBlock(shape, "检测间隔", intervalLabel(AppSettings.intervalSec)) {
+                1 -> NavBlock(shape, stringResource(R.string.set_interval), intervalLabel(AppSettings.intervalSec)) {
                     Haptics.tick(context); onOpenPage(SettingsPage.INTERVAL)
                 }
-                2 -> NavBlock(shape, "并发数", "${AppSettings.concurrency}") {
+                2 -> NavBlock(shape, stringResource(R.string.set_concurrency), "${AppSettings.concurrency}") {
                     Haptics.tick(context); onOpenPage(SettingsPage.CONCURRENCY)
                 }
-                else -> NavBlock(shape, "单站超时", "${AppSettings.timeoutSec} 秒") {
+                else -> NavBlock(shape, stringResource(R.string.set_timeout), stringResource(R.string.unit_seconds, AppSettings.timeoutSec)) {
                     Haptics.tick(context); onOpenPage(SettingsPage.TIMEOUT)
                 }
             }
         }
 
-        SectionLabel("外观")
-        Blocks(count = 4) { i, shape ->
+        SectionLabel(stringResource(R.string.section_appearance))
+        Blocks(count = 5) { i, shape ->
             when (i) {
-                0 -> NavBlock(shape, "主色", if (AppSettings.dynamicColor) "壁纸取色" else accentLabel(AppSettings.primarySeed)) {
+                0 -> NavBlock(shape, stringResource(R.string.set_accent), if (AppSettings.dynamicColor) stringResource(R.string.set_dynamic) else accentLabel(AppSettings.primarySeed)) {
                     Haptics.tick(context); onOpenPage(SettingsPage.ACCENT)
                 }
-                1 -> NavBlock(shape, "主题", themeLabel(AppSettings.themeMode)) {
+                1 -> NavBlock(shape, stringResource(R.string.set_theme), themeLabel(AppSettings.themeMode)) {
                     Haptics.tick(context); onOpenPage(SettingsPage.THEME)
                 }
-                2 -> SwitchBlock(
+                2 -> NavBlock(shape, stringResource(R.string.set_language), appLanguageLabel(AppSettings.language)) {
+                    Haptics.tick(context); onOpenPage(SettingsPage.LANGUAGE)
+                }
+                3 -> SwitchBlock(
                     shape = shape,
-                    title = "显示阶段条",
-                    desc = "卡片底部的 DNS / TCP / TLS / HTTP 耗时条",
+                    title = stringResource(R.string.set_strip_title),
+                    desc = stringResource(R.string.set_strip_desc),
                     checked = AppSettings.showStageStrip,
                     onChange = {
                         Haptics.tick(context)
@@ -187,8 +216,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpenPage: (SettingsPage) -> Unit) {
                 )
                 else -> SwitchBlock(
                     shape = shape,
-                    title = "震动反馈",
-                    desc = "点击重测、切换分页与设置项时轻震",
+                    title = stringResource(R.string.set_haptic_title),
+                    desc = stringResource(R.string.set_haptic_desc),
                     checked = AppSettings.hapticEnabled,
                     onChange = {
                         AppSettings.updateHaptic(it)
@@ -198,9 +227,27 @@ fun SettingsScreen(onBack: () -> Unit, onOpenPage: (SettingsPage) -> Unit) {
             }
         }
 
-        SectionLabel("关于")
+        SectionLabel(stringResource(R.string.section_data))
+        Blocks(count = 2) { i, shape ->
+            when (i) {
+                0 -> NavBlock(shape, stringResource(R.string.set_export_title), "") {
+                    Haptics.tick(context)
+                    val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+                    exportLauncher.launch("octoprobe-$stamp.json")
+                }
+                else -> NavBlock(
+                    shape,
+                    stringResource(R.string.set_api_title),
+                    stringResource(if (AppSettings.apiEnabled) R.string.set_api_on else R.string.set_api_off),
+                ) {
+                    Haptics.tick(context)
+                    onOpenPage(SettingsPage.API)
+                }
+            }
+        }
+        SectionLabel(stringResource(R.string.section_about))
         Blocks(count = 1) { _, shape ->
-            NavBlock(shape, "关于 OctoProbe", "") { onOpenPage(SettingsPage.ABOUT) }
+            NavBlock(shape, stringResource(R.string.set_about_octo), "") { onOpenPage(SettingsPage.ABOUT) }
         }
 
         Spacer(Modifier.height(32.dp))
@@ -219,13 +266,17 @@ fun SettingsSubPage(page: SettingsPage, onBack: () -> Unit) {
         AboutPage(onBack)
         return
     }
+    if (page == SettingsPage.API) {
+        ApiPage(onBack)
+        return
+    }
     val title: String
     val options: List<Pair<Any, String>>
     val current: Any
     val apply: (Any) -> Unit
     when (page) {
         SettingsPage.INTERVAL -> {
-            title = "检测间隔"
+            title = stringResource(R.string.set_interval)
             options = listOf(5, 15, 30, 60, 300).map {
                 it as Any to intervalLabel(it)
             }
@@ -233,25 +284,25 @@ fun SettingsSubPage(page: SettingsPage, onBack: () -> Unit) {
             apply = { AppSettings.updateInterval(it as Int) }
         }
         SettingsPage.CONCURRENCY -> {
-            title = "并发数"
-            options = listOf(2, 4, 8, 12).map { it as Any to "$it 个并发" }
+            title = stringResource(R.string.set_concurrency)
+            options = listOf(2, 4, 8, 12).map { it as Any to stringResource(R.string.unit_parallel, it) }
             current = AppSettings.concurrency
             apply = { AppSettings.updateConcurrency(it as Int) }
         }
         SettingsPage.TIMEOUT -> {
-            title = "单站超时"
-            options = listOf(3, 6, 10).map { it as Any to "$it 秒" }
+            title = stringResource(R.string.set_timeout)
+            options = listOf(3, 6, 10).map { it as Any to stringResource(R.string.unit_seconds, it) }
             current = AppSettings.timeoutSec
             apply = { AppSettings.updateTimeout(it as Int) }
         }
         SettingsPage.ACCENT -> {
-            title = "主色"
+            title = stringResource(R.string.set_accent)
             options = emptyList()
             current = 0
             apply = {}
         }
         SettingsPage.THEME -> {
-            title = "主题"
+            title = stringResource(R.string.set_theme)
             options = listOf(
                 ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK,
             ).map { it as Any to themeLabel(it) }
@@ -269,7 +320,18 @@ fun SettingsSubPage(page: SettingsPage, onBack: () -> Unit) {
                 }
             }
         }
-        SettingsPage.ABOUT -> error("AboutPage 已在上方提前返回")
+        SettingsPage.LANGUAGE -> {
+            title = stringResource(R.string.set_language)
+            options = AppLanguage.entries.map { it as Any to appLanguageLabel(it) }
+            current = AppSettings.language
+            apply = { lang ->
+                val act = context as? com.valency.octoprobe.MainActivity
+                if (act != null) act.applyLanguage(lang as AppLanguage)
+                else AppSettings.updateLanguage(lang as AppLanguage)
+            }
+        }
+        SettingsPage.ABOUT -> error("AboutPage returns before reaching here")
+        SettingsPage.API -> error("ApiPage returns before reaching here")
     }
     SettingsScaffold(title = title, onBack = onBack) {
         Spacer(Modifier.height(8.dp))
@@ -316,7 +378,6 @@ internal fun SettingsScaffold(
     val contentLayer = rememberGraphicsLayer()
     val headerTint = MaterialTheme.colorScheme.surfaceContainer
     val headerLight = headerTint.luminance() > 0.5f
-    val hairline = if (headerLight) Color.Black.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.12f)
     val blurPx = with(LocalDensity.current) { 22.dp.toPx() }
     val canBlur = Build.VERSION.SDK_INT >= 31
     val halfBlurPx = blurPx / 1.41421356f
@@ -420,8 +481,6 @@ internal fun SettingsScaffold(
                             if (!canBlur) {
                                 drawRect(headerTint.copy(alpha = collapse * 0.86f))
                             }
-                            val lineH = maxOf(1f, 0.5.dp.toPx())
-                            drawRect(hairline.copy(alpha = hairline.alpha * collapse), topLeft = Offset(0f, size.height - lineH), size = Size(size.width, lineH))
                         }
                     },
             )
@@ -429,7 +488,7 @@ internal fun SettingsScaffold(
             CircleIconButton(
                 onClick = onBack,
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "返回",
+                contentDescription = stringResource(R.string.action_back),
                 size = 40.dp,
                 iconSize = 24.dp,
                 modifier = Modifier
@@ -587,42 +646,54 @@ private fun RadioBlock(shape: Shape, label: String, selected: Boolean, onClick: 
     }
 }
 
+@Composable
 private fun intervalLabel(sec: Int): String = when (sec) {
-    300 -> "5 分钟"
-    60 -> "60 秒"
-    else -> "$sec 秒"
+    300 -> stringResource(R.string.interval_5min)
+    else -> stringResource(R.string.unit_seconds, sec)
 }
 
+@Composable
 private fun themeLabel(mode: ThemeMode): String = when (mode) {
-    ThemeMode.SYSTEM -> "跟随系统"
-    ThemeMode.LIGHT -> "浅色"
-    ThemeMode.DARK -> "深色"
+    ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+    ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+    ThemeMode.DARK -> stringResource(R.string.theme_dark)
+}
+@Composable
+private fun appLanguageLabel(lang: AppLanguage): String = when (lang) {
+    AppLanguage.SYSTEM -> stringResource(R.string.theme_system)
+    AppLanguage.ZH_HANS -> stringResource(R.string.language_native_zh_hans)
+    AppLanguage.ENGLISH -> stringResource(R.string.language_native_en)
+    AppLanguage.JAPANESE -> stringResource(R.string.language_native_ja)
+    AppLanguage.ZH_HANT_TW -> stringResource(R.string.language_native_zh_hant)
 }
 
 
-private data class AccentPreset(val name: String, val argb: Long)
+private data class AccentPreset(@StringRes val nameRes: Int, val argb: Long)
 
 private val AccentPresets = listOf(
-    AccentPreset("靛蓝", 0xFF4F46E5L),
-    AccentPreset("蓝", 0xFF2563EBL),
-    AccentPreset("天蓝", 0xFF0EA5E9L),
-    AccentPreset("青", 0xFF0E7490L),
-    AccentPreset("蓝绿", 0xFF0D9488L),
-    AccentPreset("绿", 0xFF15803DL),
-    AccentPreset("青柠", 0xFF4D7C0FL),
-    AccentPreset("黄", 0xFFCA8A04L),
-    AccentPreset("琥珀", 0xFFB45309L),
-    AccentPreset("橙", 0xFFEA580CL),
-    AccentPreset("红", 0xFFDC2626L),
-    AccentPreset("玫红", 0xFFDB2777L),
-    AccentPreset("紫", 0xFF7C3AEDL),
-    AccentPreset("灰蓝", 0xFF64748BL),
-    AccentPreset("墨", 0xFF1F2937L),
+    AccentPreset(R.string.accent_indigo, 0xFF4F46E5L),
+    AccentPreset(R.string.accent_blue, 0xFF2563EBL),
+    AccentPreset(R.string.accent_sky, 0xFF0EA5E9L),
+    AccentPreset(R.string.accent_cyan, 0xFF0E7490L),
+    AccentPreset(R.string.accent_teal, 0xFF0D9488L),
+    AccentPreset(R.string.accent_green, 0xFF15803DL),
+    AccentPreset(R.string.accent_lime, 0xFF4D7C0FL),
+    AccentPreset(R.string.accent_yellow, 0xFFCA8A04L),
+    AccentPreset(R.string.accent_amber, 0xFFB45309L),
+    AccentPreset(R.string.accent_orange, 0xFFEA580CL),
+    AccentPreset(R.string.accent_red, 0xFFDC2626L),
+    AccentPreset(R.string.accent_rose, 0xFFDB2777L),
+    AccentPreset(R.string.accent_purple, 0xFF7C3AEDL),
+    AccentPreset(R.string.accent_slate, 0xFF64748BL),
+    AccentPreset(R.string.accent_ink, 0xFF1F2937L),
 )
 
-private fun accentLabel(argb: Long): String =
-    AccentPresets.firstOrNull { it.argb == argb }?.name
-        ?: "自定义 #%06X".format(argb and 0xFFFFFF)
+@Composable
+private fun accentLabel(argb: Long): String {
+    val preset = AccentPresets.firstOrNull { it.argb == argb }
+    return if (preset != null) stringResource(preset.nameRes)
+    else stringResource(R.string.accent_custom, argb and 0xFFFFFF)
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -666,7 +737,7 @@ private fun AccentPage(onBack: () -> Unit) {
     // 手指在调色盘上时临时关掉页面滚动，避免纵向拖动被外层 scroll 抢走；
     // 抬手后恢复，页面其余区域仍可正常滚动。
     SettingsScaffold(
-        title = "主色",
+        title = stringResource(R.string.set_accent),
         onBack = onBack,
         scrollEnabled = !paletteDragging,
     ) {
@@ -817,7 +888,7 @@ private fun AccentPage(onBack: () -> Unit) {
 
             Spacer(Modifier.height(20.dp))
             Text(
-                "取色",
+                stringResource(R.string.accent_pick),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 6.dp),
@@ -828,9 +899,9 @@ private fun AccentPage(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("壁纸取色", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.set_dynamic), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "采用系统取色（Material You），从系统壁纸取主色；开启后上面的调色板不生效",
+                            stringResource(R.string.accent_dynamic_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 2.dp),
@@ -845,7 +916,7 @@ private fun AccentPage(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(20.dp))
             Text(
-                "预设",
+                stringResource(R.string.accent_preset),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 6.dp),
@@ -1006,11 +1077,69 @@ private fun PresetSwatch(
             }
         }
         Text(
-            preset.name,
+            stringResource(preset.nameRes),
             style = MaterialTheme.typography.labelSmall,
             color = if (selected) color
                 else if (color.luminance() > 0.45f) Color.Black else Color.White,
         )
+    }
+}
+
+/** 数据接口用法页：端点、命令示例与开关状态。 */
+@Composable
+private fun ApiPage(onBack: () -> Unit) {
+    val auth = ProbeSnapshot.AUTHORITY
+    val context = LocalContext.current
+    SettingsScaffold(title = stringResource(R.string.api_usage_title), onBack = onBack) { _ ->
+        // 开关内置在本页最上方，下面直接接端点、命令示例与提示
+        Blocks(count = 1) { _, shape ->
+            SwitchBlock(
+                shape = shape,
+                title = stringResource(R.string.set_api_title),
+                desc = stringResource(R.string.set_api_desc),
+                checked = AppSettings.apiEnabled,
+                onChange = {
+                    Haptics.tick(context)
+                    AppSettings.updateApiEnabled(it)
+                },
+            )
+        }
+        SectionLabel(stringResource(R.string.api_usage_section_endpoints))
+        Blocks(count = 4) { i, shape ->
+            when (i) {
+                0 -> TextBlock(shape, "content://$auth/probes", stringResource(R.string.api_desc_probes))
+                1 -> TextBlock(shape, "content://$auth/probes/{host}", stringResource(R.string.api_desc_probe))
+                2 -> TextBlock(shape, "content://$auth/meta", stringResource(R.string.api_desc_meta))
+                else -> TextBlock(shape, "content://$auth/json", stringResource(R.string.api_desc_json))
+            }
+        }
+        SectionLabel(stringResource(R.string.api_usage_section_cmd))
+        Blocks(count = 3) { i, shape ->
+            when (i) {
+                0 -> TextBlock(shape, stringResource(R.string.api_cmd_query), "")
+                1 -> TextBlock(shape, stringResource(R.string.api_cmd_query_host), "")
+                else -> TextBlock(shape, stringResource(R.string.api_cmd_meta), "")
+            }
+        }
+        Spacer(Modifier.height(32.dp))
+    }
+}
+
+/** 标题 + 可选说明的文本块（接口地址、命令这类不该塞进 NavBlock 的长文本）。 */
+@Composable
+private fun TextBlock(shape: Shape, title: String, body: String) {
+    BlockSurface(shape) {
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (body.isNotEmpty()) {
+                Text(
+                    body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
     }
 }
 
@@ -1027,7 +1156,7 @@ internal fun AboutPage(onBack: () -> Unit) {
         (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
     }
 
-    SettingsScaffold(title = "关于", onBack = onBack, fixedHeader = true, fillHeight = true) {
+    SettingsScaffold(title = stringResource(R.string.section_about), onBack = onBack, fixedHeader = true, fillHeight = true) {
         Column(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -1057,7 +1186,7 @@ internal fun AboutPage(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "GitHub 连通性检测",
+                stringResource(R.string.about_tagline),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1066,10 +1195,10 @@ internal fun AboutPage(onBack: () -> Unit) {
 
         Blocks(count = 4) { i, shape ->
             when (i) {
-                0 -> InfoBlock(shape, "版本", if (debuggable) "$version (debug)" else version)
-                1 -> InfoBlock(shape, "包名", context.packageName)
-                2 -> InfoBlock(shape, "检测站点", "${GitHubSites.all.size} 个")
-                3 -> LinkBlock(shape, "GitHub 仓库") {
+                0 -> InfoBlock(shape, stringResource(R.string.about_version), if (debuggable) "$version (debug)" else version)
+                1 -> InfoBlock(shape, stringResource(R.string.about_package), context.packageName)
+                2 -> InfoBlock(shape, stringResource(R.string.about_sites), stringResource(R.string.about_sites_count, GitHubSites.all.size))
+                3 -> LinkBlock(shape, stringResource(R.string.about_repo)) {
                     runCatching {
                         context.startActivity(
                             android.content.Intent(
@@ -1084,7 +1213,7 @@ internal fun AboutPage(onBack: () -> Unit) {
 
         Spacer(Modifier.height(18.dp))
         Text(
-            "由 lamp23333 开发，归属于 Project Uranus",
+            stringResource(R.string.about_credit),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

@@ -60,6 +60,23 @@ class CheckerViewModel : ViewModel() {
 
     init {
         startAutoLoop()
+        publishSnapshot()
+    }
+
+    /** 把当前状态发布到快照（导出 JSON 与 ContentProvider 共用）。 */
+    private fun publishSnapshot() {
+        ProbeSnapshot.publish(
+            context = AppSettings.appContext,
+            probes = probes,
+            running = running,
+            round = round,
+            lastRunAt = lastRunAt,
+            lastRoundMs = lastRoundMs,
+            ok = roundOk,
+            slow = roundSlow,
+            error = roundWarn,
+            down = roundDown,
+        )
     }
 
     private fun startAutoLoop() {
@@ -110,6 +127,7 @@ class CheckerViewModel : ViewModel() {
         roundSlow = 0
         roundWarn = 0
         roundDown = 0
+        publishSnapshot()
         try {
             val gate = Semaphore(AppSettings.concurrency)
             if (!AppSettings.autoRefresh) {
@@ -128,6 +146,7 @@ class CheckerViewModel : ViewModel() {
                             .filter { it >= 0 }
                             .takeLast(12)
                         probes = probes + (site.host to result.copy(history = history))
+                        publishSnapshot()
                         when (result.status) {
                             Status.OK -> roundOk += 1
                             Status.SLOW -> roundSlow += 1
@@ -144,8 +163,10 @@ class CheckerViewModel : ViewModel() {
             lastRoundMs = System.currentTimeMillis() - started
             lastRunAt = System.currentTimeMillis()
             lastFinishedAt = lastRunAt
+            publishSnapshot()
         } finally {
             running = false
+            publishSnapshot()
         }
     }
 

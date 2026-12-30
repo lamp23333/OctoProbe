@@ -51,6 +51,7 @@ Requirements: JDK 17, Android SDK (compileSdk / targetSdk 37, minSdk 26).
   - `licenses/OFL-GoogleSansFlex.txt`, Copyright 2022 The Google Sans Flex Project Authors
   - Source: <https://github.com/googlefonts/googlesans-flex> (official Google Fonts repository)
 - Dependencies: Jetpack Compose, AndroidX, Kotlin, kotlinx.coroutines (Apache-2.0)
+- Overscroll bounce: `ui/BounceOverscroll.kt` rewritten after [Mochi Compose](https://github.com/feice11/mochi-compose)'s overscroll implementation (Apache-2.0), whose design derives from [Cresto](https://github.com/Nevodev/Cresto) (Apache-2.0)
 
 ## Privacy
 

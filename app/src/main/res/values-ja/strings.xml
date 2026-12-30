@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OctoProbe</string>
+
+    <!-- 分類 -->
+    <string name="cat_web">ウェブ</string>
+    <string name="cat_api">API</string>
+    <string name="cat_asset">静的アセット</string>
+    <string name="cat_file">ファイル</string>
+    <string name="cat_media">画像</string>
+    <string name="cat_pkg">パッケージ</string>
+    <string name="cat_service">サービス</string>
+
+    <!-- サイト -->
+    <string name="site_github_title">GitHub</string>
+    <string name="site_github_note">ウェブ、リポジトリページ、README の描画</string>
+    <string name="site_api_title">GitHub API</string>
+    <string name="site_api_note">アプリと CI が使う REST エンドポイント</string>
+    <string name="site_gist_title">Gist</string>
+    <string name="site_gist_note">コードスニペットのホスティング</string>
+    <string name="site_docs_title">公式ドキュメント</string>
+    <string name="site_docs_note">ドキュメントサイト</string>
+    <string name="site_education_title">教育版</string>
+    <string name="site_education_note">Student Pack の申請</string>
+    <string name="site_support_title">サポート</string>
+    <string name="site_support_note">チケットとヘルプ</string>
+    <string name="site_status_title">ステータス</string>
+    <string name="site_status_note">公式の障害情報</string>
+    <string name="site_pages_title">GitHub Pages</string>
+    <string name="site_pages_note">ユーザーサイト</string>
+    <string name="site_raw_title">Raw ファイル</string>
+    <string name="site_raw_note">リポジトリの生ファイル。README 内の相対画像の最終的な取得先</string>
+    <string name="site_camo_title">Camo 画像プロキシ</string>
+    <string name="site_camo_note">README の外部画像が実際に取得される出入口</string>
+    <string name="site_avatars_title">アバター</string>
+    <string name="site_avatars_note">ユーザーと組織のアバター</string>
+    <string name="site_userimages_title">ユーザー画像（旧）</string>
+    <string name="site_userimages_note">過去の issue や README の画像</string>
+    <string name="site_privuserimages_title">プライベートユーザー画像</string>
+    <string name="site_privuserimages_note">新しい添付ファイルのリダイレクト先</string>
+    <string name="site_objects_title">オブジェクトストレージ</string>
+    <string name="site_objects_note">リリースアセットとアーカイブ</string>
+    <string name="site_releaseassets_title">リリースアセット</string>
+    <string name="site_releaseassets_note">リリースの添付ファイル</string>
+    <string name="site_lfs_title">LFS メディア</string>
+    <string name="site_lfs_note">Git LFS のコンテンツ配信</string>
+    <string name="site_codeload_title">ソースアーカイブ</string>
+    <string name="site_codeload_note">zip / tar アーカイブのダウンロード</string>
+    <string name="site_containers_title">コンテナレイヤー</string>
+    <string name="site_containers_note">イメージレイヤーのデータ</string>
+    <string name="site_assets_title">フロントエンドアセット</string>
+    <string name="site_assets_note">CSS / JS / フォント</string>
+    <string name="site_telemetry_title">テレメトリ</string>
+    <string name="site_telemetry_note">ページの計測送信</string>
+    <string name="site_alive_title">キープアライブ</string>
+    <string name="site_alive_note">WebSocket の常時接続</string>
+    <string name="site_uploads_title">アップロード</string>
+    <string name="site_uploads_note">リリースと添付ファイルのアップロード</string>
+    <string name="site_ghcr_title">コンテナイメージ</string>
+    <string name="site_ghcr_note">GitHub Container Registry</string>
+    <string name="site_npmpkg_title">npm パッケージ</string>
+    <string name="site_npmpkg_note">GitHub Packages · npm</string>
+    <string name="site_mavenpkg_title">Maven パッケージ</string>
+    <string name="site_mavenpkg_note">GitHub Packages · Maven</string>
+    <string name="site_rubygemspkg_title">RubyGems パッケージ</string>
+    <string name="site_rubygemspkg_note">GitHub Packages · RubyGems</string>
+    <string name="site_copilotapi_title">Copilot API</string>
+    <string name="site_copilotapi_note">Copilot のモデルエンドポイント</string>
+    <string name="site_copilotproxy_title">Copilot プロキシ</string>
+    <string name="site_copilotproxy_note">Copilot リクエストの中継</string>
+    <string name="site_shields_title">shields.io</string>
+    <string name="site_shields_note">README バッジサービス（外部）</string>
+    <string name="site_jsdelivr_title">jsDelivr</string>
+    <string name="site_jsdelivr_note">画像配信や高速化でよく使う CDN</string>
+
+    <!-- 失敗理由 -->
+    <string name="err_dns">DNS 解決に失敗</string>
+    <string name="err_timeout">タイムアウト</string>
+    <string name="err_tls">TLS ハンドシェイクに失敗</string>
+    <string name="err_refused">接続が拒否されました</string>
+
+    <!-- 操作 -->
+    <string name="action_settings">設定</string>
+    <string name="action_refresh">今すぐ検出</string>
+    <string name="action_back">戻る</string>
+
+    <!-- フィルター -->
+    <string name="filter_all">すべて %1$d</string>
+    <string name="filter_problem">異常 %1$d</string>
+    <string name="filter_stable">正常 %1$d</string>
+
+    <!-- 統計 -->
+    <string name="stat_ok">正常</string>
+    <string name="stat_slow">遅い</string>
+    <string name="stat_error">異常</string>
+    <string name="stat_down">不通</string>
+    <string name="hero_checking">検出中 %1$d/%2$d</string>
+    <string name="hero_round">第 %1$d ラウンド · %2$d ms</string>
+    <string name="hero_updated">更新 %1$s</string>
+
+    <!-- 行と空表示 -->
+    <string name="row_ip">解決 IP：%1$s</string>
+    <string name="row_error">エラー：%1$s</string>
+    <string name="empty_title">この分類にサイトはありません</string>
+    <string name="empty_desc">検出が完了すると、条件に合う結果がここに表示されます</string>
+
+    <!-- 設定 -->
+    <string name="settings_title">設定</string>
+    <string name="section_check">検出</string>
+    <string name="section_appearance">外観</string>
+    <string name="section_about">このアプリについて</string>
+    <string name="set_auto_title">自動検出</string>
+    <string name="set_auto_desc">一定間隔で再検出し、カード下のバーは前回の結果を維持します</string>
+    <string name="set_interval">検出間隔</string>
+    <string name="set_concurrency">同時接続数</string>
+    <string name="set_timeout">サイトごとのタイムアウト</string>
+    <string name="set_accent">メインカラー</string>
+    <string name="set_dynamic">壁紙の色を使用</string>
+    <string name="set_theme">テーマ</string>
+    <string name="set_language">言語</string>
+    <string name="set_strip_title">ステージバーを表示</string>
+    <string name="set_strip_desc">カード下部の DNS / TCP / TLS / HTTP 所要時間バー</string>
+    <string name="set_haptic_title">触覚フィードバック</string>
+    <string name="set_haptic_desc">再検出、タブ切り替え、設定項目の操作で軽く振動します</string>
+    <string name="set_about_octo">OctoProbe について</string>
+    <string name="unit_seconds">%1$d 秒</string>
+    <string name="unit_parallel">%1$d 並列</string>
+    <string name="interval_5min">5 分</string>
+
+    <!-- テーマと言語 -->
+    <string name="theme_system">システムに従う</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="language_native_zh_hans">简体中文</string>
+    <string name="language_native_en">English</string>
+    <string name="language_native_ja">日本語</string>
+    <string name="language_native_zh_hant">繁體中文</string>
+
+    <!-- メインカラー -->
+    <string name="accent_indigo">インディゴ</string>
+    <string name="accent_blue">ブルー</string>
+    <string name="accent_sky">スカイ</string>
+    <string name="accent_cyan">シアン</string>
+    <string name="accent_teal">ティール</string>
+    <string name="accent_green">グリーン</string>
+    <string name="accent_lime">ライム</string>
+    <string name="accent_yellow">イエロー</string>
+    <string name="accent_amber">アンバー</string>
+    <string name="accent_orange">オレンジ</string>
+    <string name="accent_red">レッド</string>
+    <string name="accent_rose">ローズ</string>
+    <string name="accent_purple">パープル</string>
+    <string name="accent_slate">スレート</string>
+    <string name="accent_ink">インク</string>
+    <string name="accent_custom">カスタム #%1$06X</string>
+    <string name="accent_pick">色の選択</string>
+    <string name="accent_dynamic_desc">システムの壁紙からメインカラーを取得します（Material You）。オンにすると上のパレットは無効になります</string>
+    <string name="accent_preset">プリセット</string>
+
+    <!-- このアプリについて -->
+    <string name="about_tagline">GitHub 接続チェック</string>
+    <string name="about_version">バージョン</string>
+    <string name="about_package">パッケージ名</string>
+    <string name="about_sites">検出サイト</string>
+    <string name="about_sites_count">%1$d 件</string>
+    <string name="about_repo">GitHub リポジトリ</string>
+    <string name="about_credit">lamp23333 が開発、Project Uranus に所属</string>
+
+    <!-- 数据导出 / 数据接口 -->
+    <string name="section_data">データ</string>
+    <string name="set_export_title">結果をエクスポート（JSON）</string>
+    <string name="export_done">エクスポートしました</string>
+    <string name="export_failed">エクスポートに失敗しました</string>
+    <string name="set_api_title">データ API</string>
+    <string name="set_api_desc">読み取り専用の ContentProvider。有効にすると同一端末のアプリと adb shell から最新の結果を取得できます。無効時は SecurityException になります。データは都度生成され、常駐しません</string>
+    <string name="set_api_on">有効</string>
+    <string name="set_api_off">無効</string>
+    <string name="set_api_usage">API の使い方</string>
+    <string name="api_usage_title">データ API</string>
+    <string name="api_usage_section_endpoints">エンドポイント</string>
+    <string name="api_usage_section_cmd">コマンド例</string>
+    <string name="api_desc_probes">サイトごとに 1 行：状態、各段の所要時間、合計、HTTP コード、IP、履歴</string>
+    <string name="api_desc_probe">単一サイト（&lt;host&gt; をドメイン名に置換、例 github.com）</string>
+    <string name="api_desc_meta">ラウンド、集計、時刻</string>
+    <string name="api_desc_json">全体 JSON（json 列 1 つ）</string>
+    <string name="api_cmd_query">adb shell content query --uri content://com.valency.octoprobe.probes/probes</string>
+    <string name="api_cmd_query_host">content query --uri content://com.valency.octoprobe.probes/probes/github.com</string>
+    <string name="api_cmd_meta">content query --uri content://com.valency.octoprobe.probes/meta</string>
+</resources>

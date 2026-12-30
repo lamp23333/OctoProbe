@@ -7,6 +7,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+/** App 内可选的语言。tag 为 null = 跟随系统。 */
+enum class AppLanguage(val tag: String?) {
+    SYSTEM(null),
+    ZH_HANS("zh-CN"),
+    ENGLISH("en"),
+    JAPANESE("ja"),
+    ZH_HANT_TW("zh-TW"),
+}
 
 /**
  * 极简设置存储：SharedPreferences + Compose 状态。
@@ -16,7 +24,14 @@ object AppSettings {
     private const val PREF = "ghc_settings"
     private var prefs: SharedPreferences? = null
 
+    /** Application context：数据快照/Provider 这类非 Compose 场景用。 */
+    @Volatile
+    var appContext: Context? = null
+        private set
+
     var themeMode by mutableStateOf(ThemeMode.SYSTEM)
+        private set
+    var language by mutableStateOf(AppLanguage.SYSTEM)
         private set
     var autoRefresh by mutableStateOf(true)
         private set
@@ -36,17 +51,24 @@ object AppSettings {
     /** 壁纸取色（系统取色 / Material You）。开启后忽略 primarySeed，直接用系统配色。 */
     var dynamicColor by mutableStateOf(false)
         private set
+    /** 是否对外提供数据接口（只读 ContentProvider）。默认关闭。 */
+    var apiEnabled by mutableStateOf(false)
+        private set
     /** 是否已看过引导（预留） */
     var seenIntro by mutableStateOf(false)
         private set
 
     fun init(context: Context) {
         if (prefs != null) return
+        appContext = context.applicationContext
         val p = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
         prefs = p
         themeMode = runCatching {
             ThemeMode.valueOf(p.getString("theme", ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
         }.getOrDefault(ThemeMode.SYSTEM)
+        language = runCatching {
+            AppLanguage.valueOf(p.getString("lang", AppLanguage.SYSTEM.name) ?: AppLanguage.SYSTEM.name)
+        }.getOrDefault(AppLanguage.SYSTEM)
         autoRefresh = p.getBoolean("auto", true)
         intervalSec = p.getInt("interval", 15)
         concurrency = p.getInt("concurrency", 8)
@@ -55,6 +77,12 @@ object AppSettings {
         hapticEnabled = p.getBoolean("haptic", true)
         primarySeed = p.getLong("seed", 0xFF4F46E5L)
         dynamicColor = p.getBoolean("dynamic", false)
+        apiEnabled = p.getBoolean("api", false)
+    }
+
+    fun updateApiEnabled(value: Boolean) {
+        apiEnabled = value
+        prefs?.edit()?.putBoolean("api", value)?.apply()
     }
 
     fun updateTheme(mode: ThemeMode) {
@@ -62,6 +90,10 @@ object AppSettings {
         prefs?.edit()?.putString("theme", mode.name)?.apply()
     }
 
+    fun updateLanguage(value: AppLanguage) {
+        language = value
+        prefs?.edit()?.putString("lang", value.name)?.apply()
+    }
     fun updateAutoRefresh(value: Boolean) {
         autoRefresh = value
         prefs?.edit()?.putBoolean("auto", value)?.apply()

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OctoProbe</string>
+
+    <!-- Categories -->
+    <string name="cat_web">Web</string>
+    <string name="cat_api">API</string>
+    <string name="cat_asset">Static assets</string>
+    <string name="cat_file">Files</string>
+    <string name="cat_media">Images</string>
+    <string name="cat_pkg">Packages</string>
+    <string name="cat_service">Services</string>
+
+    <!-- Sites -->
+    <string name="site_github_title">GitHub</string>
+    <string name="site_github_note">Pages, repository pages, README rendering</string>
+    <string name="site_api_title">GitHub API</string>
+    <string name="site_api_note">REST endpoints used by apps and CI</string>
+    <string name="site_gist_title">Gist</string>
+    <string name="site_gist_note">Snippet hosting</string>
+    <string name="site_docs_title">Documentation</string>
+    <string name="site_docs_note">Official docs site</string>
+    <string name="site_education_title">Education</string>
+    <string name="site_education_note">Student Pack sign-up</string>
+    <string name="site_support_title">Support</string>
+    <string name="site_support_note">Tickets and help</string>
+    <string name="site_status_title">Status</string>
+    <string name="site_status_note">Official incident reports</string>
+    <string name="site_pages_title">GitHub Pages</string>
+    <string name="site_pages_note">User sites</string>
+    <string name="site_raw_title">Raw files</string>
+    <string name="site_raw_note">Original repository files; where relative README images land</string>
+    <string name="site_camo_title">Camo image proxy</string>
+    <string name="site_camo_note">Where every external README image is fetched from</string>
+    <string name="site_avatars_title">Avatars</string>
+    <string name="site_avatars_note">User and organization avatars</string>
+    <string name="site_userimages_title">User images (legacy)</string>
+    <string name="site_userimages_note">Images in older issues and READMEs</string>
+    <string name="site_privuserimages_title">Private user images</string>
+    <string name="site_privuserimages_note">Redirect target for newer attachments</string>
+    <string name="site_objects_title">Object storage</string>
+    <string name="site_objects_note">Release assets and archives</string>
+    <string name="site_releaseassets_title">Release assets</string>
+    <string name="site_releaseassets_note">Attachments of a release</string>
+    <string name="site_lfs_title">LFS media</string>
+    <string name="site_lfs_note">Git LFS content delivery</string>
+    <string name="site_codeload_title">Source archives</string>
+    <string name="site_codeload_note">zip / tar downloads</string>
+    <string name="site_containers_title">Container layers</string>
+    <string name="site_containers_note">Image layer data</string>
+    <string name="site_assets_title">Frontend assets</string>
+    <string name="site_assets_note">CSS / JS / fonts</string>
+    <string name="site_telemetry_title">Telemetry</string>
+    <string name="site_telemetry_note">Page view reporting</string>
+    <string name="site_alive_title">Keep-alive</string>
+    <string name="site_alive_note">WebSocket long connection</string>
+    <string name="site_uploads_title">Uploads</string>
+    <string name="site_uploads_note">Release and attachment uploads</string>
+    <string name="site_ghcr_title">Container images</string>
+    <string name="site_ghcr_note">GitHub Container Registry</string>
+    <string name="site_npmpkg_title">npm packages</string>
+    <string name="site_npmpkg_note">GitHub Packages · npm</string>
+    <string name="site_mavenpkg_title">Maven packages</string>
+    <string name="site_mavenpkg_note">GitHub Packages · Maven</string>
+    <string name="site_rubygemspkg_title">RubyGems packages</string>
+    <string name="site_rubygemspkg_note">GitHub Packages · RubyGems</string>
+    <string name="site_copilotapi_title">Copilot API</string>
+    <string name="site_copilotapi_note">Copilot model endpoints</string>
+    <string name="site_copilotproxy_title">Copilot proxy</string>
+    <string name="site_copilotproxy_note">Copilot request forwarding</string>
+    <string name="site_shields_title">shields.io</string>
+    <string name="site_shields_note">README badge service (external)</string>
+    <string name="site_jsdelivr_title">jsDelivr</string>
+    <string name="site_jsdelivr_note">Common CDN for images and acceleration</string>
+
+    <!-- Failure reasons -->
+    <string name="err_dns">DNS resolution failed</string>
+    <string name="err_timeout">Timed out</string>
+    <string name="err_tls">TLS handshake failed</string>
+    <string name="err_refused">Connection refused</string>
+
+    <!-- Actions -->
+    <string name="action_settings">Settings</string>
+    <string name="action_refresh">Probe now</string>
+    <string name="action_back">Back</string>
+
+    <!-- Filters -->
+    <string name="filter_all">All %1$d</string>
+    <string name="filter_problem">Issues %1$d</string>
+    <string name="filter_stable">OK %1$d</string>
+
+    <!-- Stats -->
+    <string name="stat_ok">OK</string>
+    <string name="stat_slow">Slow</string>
+    <string name="stat_error">Error</string>
+    <string name="stat_down">Down</string>
+    <string name="hero_checking">Probing %1$d/%2$d</string>
+    <string name="hero_round">Round %1$d · %2$d ms</string>
+    <string name="hero_updated">Updated %1$s</string>
+
+    <!-- Rows and empty state -->
+    <string name="row_ip">IP: %1$s</string>
+    <string name="row_error">Error: %1$s</string>
+    <string name="empty_title">No sites in this category</string>
+    <string name="empty_desc">Matching results will show up here once a probe finishes</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_check">Probing</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="section_about">About</string>
+    <string name="set_auto_title">Auto probe</string>
+    <string name="set_auto_desc">Re-probe on an interval; each card keeps its previous result</string>
+    <string name="set_interval">Interval</string>
+    <string name="set_concurrency">Concurrency</string>
+    <string name="set_timeout">Per-site timeout</string>
+    <string name="set_accent">Accent color</string>
+    <string name="set_dynamic">Wallpaper color</string>
+    <string name="set_theme">Theme</string>
+    <string name="set_language">Language</string>
+    <string name="set_strip_title">Show stage strip</string>
+    <string name="set_strip_desc">DNS / TCP / TLS / HTTP timing bar at the bottom of each card</string>
+    <string name="set_haptic_title">Haptic feedback</string>
+    <string name="set_haptic_desc">A light tap when re-probing, switching tabs or changing settings</string>
+    <string name="set_about_octo">About OctoProbe</string>
+    <string name="unit_seconds">%1$d s</string>
+    <string name="unit_parallel">%1$d parallel</string>
+    <string name="interval_5min">5 min</string>
+
+    <!-- Theme and language -->
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_native_zh_hans">简体中文</string>
+    <string name="language_native_en">English</string>
+    <string name="language_native_ja">日本語</string>
+    <string name="language_native_zh_hant">繁體中文</string>
+
+    <!-- Accent colors -->
+    <string name="accent_indigo">Indigo</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_sky">Sky</string>
+    <string name="accent_cyan">Cyan</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_lime">Lime</string>
+    <string name="accent_yellow">Yellow</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_red">Red</string>
+    <string name="accent_rose">Rose</string>
+    <string name="accent_purple">Purple</string>
+    <string name="accent_slate">Slate</string>
+    <string name="accent_ink">Ink</string>
+    <string name="accent_custom">Custom #%1$06X</string>
+    <string name="accent_pick">Colors</string>
+    <string name="accent_dynamic_desc">Take the accent color from the system wallpaper (Material You). When on, the palette above has no effect</string>
+    <string name="accent_preset">Presets</string>
+
+    <!-- About -->
+    <string name="about_tagline">GitHub connectivity check</string>
+    <string name="about_version">Version</string>
+    <string name="about_package">Package</string>
+    <string name="about_sites">Sites</string>
+    <string name="about_sites_count">%1$d sites</string>
+    <string name="about_repo">GitHub repository</string>
+    <string name="about_credit">Built by lamp23333, part of Project Uranus</string>
+
+    <!-- 数据导出 / 数据接口 -->
+    <string name="section_data">Data</string>
+    <string name="set_export_title">Export results (JSON)</string>
+    <string name="export_done">Exported</string>
+    <string name="export_failed">Export failed</string>
+    <string name="set_api_title">Data API</string>
+    <string name="set_api_desc">Read-only ContentProvider. When on, apps on this device and adb shell can read the latest results; when off, queries fail with SecurityException. Data is built on demand, the app does not stay resident</string>
+    <string name="set_api_on">On</string>
+    <string name="set_api_off">Off</string>
+    <string name="set_api_usage">API usage</string>
+    <string name="api_usage_title">Data API</string>
+    <string name="api_usage_section_endpoints">Endpoints</string>
+    <string name="api_usage_section_cmd">Example commands</string>
+    <string name="api_desc_probes">One row per site: status, per-stage and total timings, HTTP code, IP, history</string>
+    <string name="api_desc_probe">Single site — replace &lt;host&gt; with a hostname (e.g. github.com)</string>
+    <string name="api_desc_meta">Round, summary counts and timestamps</string>
+    <string name="api_desc_json">Whole JSON (single json column)</string>
+    <string name="api_cmd_query">adb shell content query --uri content://com.valency.octoprobe.probes/probes</string>
+    <string name="api_cmd_query_host">content query --uri content://com.valency.octoprobe.probes/probes/github.com</string>
+    <string name="api_cmd_meta">content query --uri content://com.valency.octoprobe.probes/meta</string>
+</resources>

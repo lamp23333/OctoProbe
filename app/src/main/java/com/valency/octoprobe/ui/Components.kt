@@ -93,15 +93,6 @@ import kotlinx.coroutines.launch
 
 /** 按压反馈。 */
 
-fun statusLabel(status: Status): String = when (status) {
-    Status.OK -> "正常"
-    Status.SLOW -> "偏慢"
-    Status.ERROR -> "响应异常"
-    Status.DOWN -> "不可达"
-    Status.CHECKING -> "检测中"
-    Status.UNKNOWN -> "未检测"
-}
-
 @Composable
 fun statusColor(status: Status): Color {
     val p = statusPalette()
@@ -113,56 +104,6 @@ fun statusColor(status: Status): Color {
         Status.DOWN -> p[3]
         Status.CHECKING -> MaterialTheme.colorScheme.onSurfaceVariant
         Status.UNKNOWN -> MaterialTheme.colorScheme.outline
-    }
-}
-
-/**
- * 状态徽标：圆形底 + 实心圆点，保持克制。
- * 检测中直接放原生 LoadingIndicator，不再自绘。
- */
-@Composable
-fun StatusBadge(status: Status, size: Int = 40) {
-    val accent = statusColor(status)
-    val bg by animateColorAsState(
-            accent.copy(alpha = 0.14f),
-            MaterialTheme.motionScheme.defaultEffectsSpec<Color>(),
-            label = "badgeBg",
-        )
-
-    Box(
-        Modifier
-            .size(size.dp)
-            .clip(CircleShape)
-            .background(bg),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (status == Status.CHECKING) {
-            // 规范：一组项目同时加载时只用一个总指示器，行内只做呼吸点
-            val breath = rememberInfiniteTransition(label = "breath")
-            val dotAlpha by breath.animateFloat(
-                initialValue = 0.35f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(700, easing = LinearEasing),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-                label = "dotAlpha",
-            )
-            Box(
-                Modifier
-                    .size((size * 0.34f).dp)
-                    .graphicsLayer { alpha = dotAlpha }
-                    .clip(CircleShape)
-                    .background(accent),
-            )
-        } else {
-            Box(
-                Modifier
-                    .size((size * 0.34f).dp)
-                    .clip(CircleShape)
-                    .background(accent),
-            )
-        }
     }
 }
 
@@ -287,7 +228,7 @@ fun MiniStat(label: String, value: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier,
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(horizontal = 9.dp, vertical = 8.dp)) {
             Text(
                 label,
                 style = MaterialTheme.typography.labelSmall,
@@ -296,7 +237,7 @@ fun MiniStat(label: String, value: String, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(1.dp))
             Text(
                 value,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

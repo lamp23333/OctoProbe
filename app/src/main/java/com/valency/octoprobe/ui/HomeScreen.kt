@@ -107,9 +107,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
+import com.valency.octoprobe.R
 import com.valency.octoprobe.data.GitHubSites
 import com.valency.octoprobe.data.Site
 import com.valency.octoprobe.net.Probe
+import com.valency.octoprobe.net.ProbeError
 import com.valency.octoprobe.net.Status
 import com.valency.octoprobe.state.CheckerViewModel
 import com.valency.octoprobe.state.AppSettings
@@ -204,7 +207,6 @@ fun HomeScreen(
     val contentLayer = rememberGraphicsLayer()
     val headerTint = MaterialTheme.colorScheme.surfaceContainer
     val headerLight = headerTint.luminance() > 0.5f
-    val hairline = if (headerLight) Color.Black.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.12f)
     val blurPx = with(androidx.compose.ui.platform.LocalDensity.current) { 22.dp.toPx() }
     val canBlur = Build.VERSION.SDK_INT >= 31
     val halfBlurPx = blurPx / 1.41421356f
@@ -240,10 +242,7 @@ fun HomeScreen(
                     .background(headerTint),
             )
         }
-        // 关掉列表的拉伸回弹：顶部还在 hero 区域时拖动不应触发
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.foundation.LocalOverscrollFactory provides null,
-        ) {
+        // 越界回弹由根部的 ProvideBounceOverscroll 统一提供
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().drawWithContent {
@@ -282,7 +281,7 @@ fun HomeScreen(
                 GitHubSites.categories.forEach { category ->
                     val group = visible.filter { it.category == category }
                     if (group.isNotEmpty()) {
-                        item("sec_${category.name}") { SectionHeader(category.label, group.size) }
+                        item("sec_${category.name}") { SectionHeader(stringResource(category.labelRes), group.size) }
                         items(group, key = { it.host }) { site ->
                             SiteRow(site, probes[site.host])
                         }
@@ -297,7 +296,6 @@ fun HomeScreen(
                 }
             }
         }
-        }
 
         // 顶栏底：随折叠淡入 + 高斯模糊（API31+）；低版本退回半透明底色
         Box(
@@ -310,8 +308,6 @@ fun HomeScreen(
                         if (!canBlur) {
                             drawRect(headerTint.copy(alpha = collapse * 0.86f))
                         }
-                        val lineH = maxOf(1f, 0.5.dp.toPx())
-                        drawRect(hairline.copy(alpha = hairline.alpha * collapse), topLeft = Offset(0f, size.height - lineH), size = Size(size.width, lineH))
                     }
                 },
         )
@@ -343,7 +339,7 @@ fun HomeScreen(
         CircleIconButton(
             onClick = onOpenSettings,
             icon = Icons.Filled.Settings,
-            contentDescription = "设置",
+            contentDescription = stringResource(R.string.action_settings),
             size = 40.dp,
             iconSize = 24.dp,
             modifier = Modifier
@@ -397,7 +393,7 @@ fun HomeScreen(
                 } else {
                     Icon(
                         Icons.Filled.Refresh,
-                        contentDescription = "立即检测",
+                        contentDescription = stringResource(R.string.action_refresh),
                         modifier = Modifier.graphicsLayer { rotationZ = spin.value },
                     )
                 }
@@ -414,9 +410,9 @@ fun HomeScreen(
 @Composable
 private fun FilterBar(current: Filter, stats: Stats, total: Int, onSelect: (Filter) -> Unit) {
     val entries = listOf(
-        Filter.ALL to "全部 $total",
-        Filter.PROBLEM to "异常 ${stats.slow + stats.warn + stats.down}",
-        Filter.STABLE to "可用 ${stats.ok}",
+        Filter.ALL to stringResource(R.string.filter_all, total),
+        Filter.PROBLEM to stringResource(R.string.filter_problem, stats.slow + stats.warn + stats.down),
+        Filter.STABLE to stringResource(R.string.filter_stable, stats.ok),
     )
     // 未选中段的底色来自 ToggleButtonDefaults 的 surfaceContainer（= 页面画布）。
     // 只在这一个子树里把 surfaceContainer 提到 surfaceContainerLow，
@@ -550,8 +546,8 @@ private fun HeroCard(stats: Stats, vm: CheckerViewModel) {
                         val radiusPx = arcSize.width / 2f
                         // 圆头端点向外溢出 stroke/2，换算成角度后从弧长里扣掉
                         val capDeg = (stroke / 2f) / radiusPx * (180f / Math.PI.toFloat())
-                        val visualGapDeg = 4f * 360f / (2f * Math.PI.toFloat() * radiusPx)
-                        val gapDeg = (capDeg * 2f + visualGapDeg).coerceAtMost(14f)
+                        val visualGapDeg = 15f * 360f / (2f * Math.PI.toFloat() * radiusPx)
+                        val gapDeg = visualGapDeg.coerceAtMost(24f)
                         // 最小可见弧长：占比再小也留这么长，避免细条直接消失
                         val minDeg = 9f
 
@@ -559,13 +555,13 @@ private fun HeroCard(stats: Stats, vm: CheckerViewModel) {
                         val slots = stats.total.coerceAtLeast(1).toFloat()
                         val itemDeg = 360f / slots
                         val minSweep = 2.5f
-                        data class Arc(val frac: Float, val color: Color)
+                        data class Arc(val frac: Float, val color: Color, val isPending: Boolean = false)
                         val arcs = listOf(
                             Arc(okF.coerceAtLeast(0f), okColor),
                             Arc(slowF.coerceAtLeast(0f), slowColor),
                             Arc(errorF.coerceAtLeast(0f), errorColor),
                             Arc(downF.coerceAtLeast(0f), downColor),
-                            Arc((1f - okF - slowF - errorF - downF).coerceAtLeast(0f), pendingColor),
+                            Arc((1f - okF - slowF - errorF - downF).coerceAtLeast(0f), pendingColor, isPending = true),
                         )
                         val drawnCount = listOf(
                             okF, slowF, errorF, downF,
@@ -591,40 +587,51 @@ private fun HeroCard(stats: Stats, vm: CheckerViewModel) {
                                 // 缝隙以边界为中心；圆头端点始终保留，缝合时只收缝隙
                                 val gapNow = gapDeg * (1f - seam)
                                 val capNow = capDeg
-                                val gapHere = gapNow.coerceAtMost(
-                                    (nominal - capNow * 2f - minSweep * (1f - seam)).coerceAtLeast(0f),
-                                )
+                                // 彩色条：缝宽固定不变，宁可条变短（短到放不下圆头就退化成圆点、再淡出），
+                                // 也不为了凑出一条细线去压窄缝宽——否则不同长度的条之间间距不相等。
+                                // 灰段是补数占位，保留原来的「缝最多让到刚好留一条细线」的行为。
+                                val gapHere = if (arc.isPending) {
+                                    gapNow.coerceAtMost(
+                                        (nominal - capNow * 2f - minSweep * (1f - seam)).coerceAtLeast(0f),
+                                    )
+                                } else {
+                                    gapNow
+                                }
                                 val sweep = nominal - gapHere - capNow * 2f
-                                if (sweep > -0.01f) {
-                                    val fade = (nominal / (capNow * 2f + gapNow).coerceAtLeast(0.0001f)).coerceIn(0f, 1f)
-                                    val startA = cursor + gapHere / 2f + capNow
-                                    // 一条 Stroke 直接带圆头端点：单个绘制几何，不存在两层叠加
-                                    // sweep 为 0 时 drawArc 不一定能画出圆点，统一走下面的圆点分支
-                                    if (sweep > 0.05f) {
-                                        drawArc(
+                                val fade = if (arc.isPending) {
+                                    (nominal / (capNow * 2f + gapNow).coerceAtLeast(0.0001f)).coerceIn(0f, 1f)
+                                } else {
+                                    // 彩色条：sweep>0 时 fade=1；退化成圆点后随剩余长度线性降到 0，
+                                    // 这样条长趋近 0 时仍是原来的「缩短→圆点→淡出」消失过程
+                                    ((nominal - gapHere) / (capNow * 2f).coerceAtLeast(0.0001f)).coerceIn(0f, 1f)
+                                }
+                                val startA = cursor + gapHere / 2f + capNow
+                                // 一条 Stroke 直接带圆头端点：单个绘制几何，不存在两层叠加
+                                // sweep 为 0 时 drawArc 不一定能画出圆点，统一走圆点分支
+                                if (sweep > 0.05f) {
+                                    drawArc(
+                                        color = arc.color.copy(alpha = fade),
+                                        startAngle = startA,
+                                        sweepAngle = sweep,
+                                        useCenter = false,
+                                        topLeft = Offset(inset, inset),
+                                        size = arcSize,
+                                        style = Stroke(width = stroke, cap = StrokeCap.Round),
+                                    )
+                                } else {
+                                    val local = if (arc.isPending) nominal - gapNow else nominal - gapHere
+                                    val drawDot = if (arc.isPending) sweep > -0.01f && local > 0.01f else local > 0.01f
+                                    if (drawDot) {
+                                        val ang = cursor + nominal / 2f
+                                        val rad = Math.toRadians(ang.toDouble())
+                                        drawCircle(
                                             color = arc.color.copy(alpha = fade),
-                                            startAngle = startA,
-                                            sweepAngle = sweep,
-                                            useCenter = false,
-                                            topLeft = Offset(inset, inset),
-                                            size = arcSize,
-                                            style = Stroke(width = stroke, cap = StrokeCap.Round),
+                                            radius = stroke / 2f,
+                                            center = Offset(
+                                                size.width / 2f + radiusPx * Math.cos(rad).toFloat(),
+                                                size.height / 2f + radiusPx * Math.sin(rad).toFloat(),
+                                            ),
                                         )
-                                    } else {
-                                        // 弧长已经短过两个圆头：左右圆角合成上下圆角，退化为圆点
-                                        val local = nominal - gapNow
-                                        if (local > 0.01f) {
-                                            val ang = cursor + nominal / 2f
-                                            val rad = Math.toRadians(ang.toDouble())
-                                            drawCircle(
-                                                color = arc.color.copy(alpha = fade),
-                                                radius = stroke / 2f,
-                                                center = Offset(
-                                                    size.width / 2f + radiusPx * Math.cos(rad).toFloat(),
-                                                    size.height / 2f + radiusPx * Math.sin(rad).toFloat(),
-                                                ),
-                                            )
-                                        }
                                     }
                                 }
                             }
@@ -661,7 +668,7 @@ private fun HeroCard(stats: Stats, vm: CheckerViewModel) {
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                                 Text(
-                                    "可用",
+                                    stringResource(R.string.stat_ok),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
                                 )
@@ -674,12 +681,12 @@ private fun HeroCard(stats: Stats, vm: CheckerViewModel) {
 
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatTile("可用", vm.roundOk, StatusOk, false, Modifier.weight(1f))
-                        StatTile("偏慢", vm.roundSlow, StatusSlow, false, Modifier.weight(1f))
+                        StatTile(stringResource(R.string.stat_ok), vm.roundOk, StatusOk, false, Modifier.weight(1f))
+                        StatTile(stringResource(R.string.stat_slow), vm.roundSlow, StatusSlow, false, Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatTile("异常", vm.roundWarn, StatusError, false, Modifier.weight(1f))
-                        StatTile("不可达", vm.roundDown, StatusDown, false, Modifier.weight(1f))
+                        StatTile(stringResource(R.string.stat_error), vm.roundWarn, StatusError, false, Modifier.weight(1f))
+                        StatTile(stringResource(R.string.stat_down), vm.roundDown, StatusDown, false, Modifier.weight(1f))
                     }
                 }
             }
@@ -688,14 +695,14 @@ private fun HeroCard(stats: Stats, vm: CheckerViewModel) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (vm.running) "正在检测 ${stats.done}/${stats.total}"
-                    else "第 ${vm.round} 轮 · ${vm.lastRoundMs} ms",
+                    if (vm.running) stringResource(R.string.hero_checking, stats.done, stats.total)
+                    else stringResource(R.string.hero_round, vm.round, vm.lastRoundMs),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "更新 $timeText",
+                    stringResource(R.string.hero_updated, timeText),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.62f),
                 )
@@ -726,14 +733,12 @@ private fun SiteRow(site: Site, probe: Probe?) {
     CardSurfaceFx(radius = radius, onClick = { expanded = !expanded }) {
         Column {
             Row(
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp),
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StatusBadge(status, 56)
-                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        site.title,
+                        stringResource(site.titleRes),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -748,23 +753,21 @@ private fun SiteRow(site: Site, probe: Probe?) {
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        when (status) {
-                            Status.OK, Status.SLOW -> "${probe?.totalMs ?: 0} ms"
-                            Status.CHECKING -> "—"
-                            Status.ERROR -> "HTTP ${probe?.code ?: "?"}"
-                            else -> "超时"
-                        },
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = accent,
-                    )
-                    Text(
-                        statusLabel(status),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    when (status) {
+                        Status.OK, Status.SLOW -> "${probe?.totalMs ?: 0} ms"
+                        Status.CHECKING, Status.UNKNOWN -> "—"
+                        Status.ERROR -> "HTTP ${probe?.code ?: "?"}"
+                        else -> stringResource(R.string.err_timeout)
+                    },
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 20.sp,
+                        lineHeight = 24.sp,
+                    ),
+                    color = accent,
+                    maxLines = 1,
+                )
             }
 
             // 收起状态贴卡片底边；展开时内容往下长，阶段条不跟着下边界跑
@@ -795,20 +798,27 @@ private fun SiteRow(site: Site, probe: Probe?) {
                     }
                     if (!probe?.ip.isNullOrBlank()) {
                         Text(
-                            "解析 IP：${probe?.ip}",
+                            stringResource(R.string.row_ip, probe?.ip ?: ""),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (!probe?.error.isNullOrBlank()) {
+                    val errText = when (probe?.errorKind) {
+                        ProbeError.DNS -> stringResource(R.string.err_dns)
+                        ProbeError.TIMEOUT -> stringResource(R.string.err_timeout)
+                        ProbeError.TLS -> stringResource(R.string.err_tls)
+                        ProbeError.REFUSED -> stringResource(R.string.err_refused)
+                        else -> probe?.error
+                    }
+                    if (!errText.isNullOrBlank()) {
                         Text(
-                            "错误：${probe?.error}",
+                            stringResource(R.string.row_error, errText),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
                     Text(
-                        site.note,
+                        stringResource(site.noteRes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -847,13 +857,13 @@ private fun EmptyHint() {
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            "这一类目前没有站点",
+            stringResource(R.string.empty_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "检测完成后，符合条件的结果会出现在这里",
+            stringResource(R.string.empty_desc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

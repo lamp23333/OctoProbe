@@ -51,6 +51,7 @@
   - `licenses/OFL-GoogleSansFlex.txt`，Copyright 2022 The Google Sans Flex Project Authors
   - 来源：<https://github.com/googlefonts/googlesans-flex>（Google Fonts 官方仓库）
 - 依赖：Jetpack Compose、AndroidX、Kotlin、kotlinx.coroutines（Apache-2.0）
+- 越界回弹：`ui/BounceOverscroll.kt` 参考 [Mochi Compose](https://github.com/feice11/mochi-compose) 的越界实现（Apache-2.0）重写，其设计源自 [Cresto](https://github.com/Nevodev/Cresto)（Apache-2.0）
 
 ## 隐私
 

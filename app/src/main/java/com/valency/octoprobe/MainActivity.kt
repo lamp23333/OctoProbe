@@ -1,5 +1,6 @@
 package com.valency.octoprobe
 
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -31,9 +32,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.core.view.WindowCompat
+import com.valency.octoprobe.state.AppLanguage
 import com.valency.octoprobe.state.AppSettings
 import com.valency.octoprobe.state.ThemeMode
+import com.valency.octoprobe.state.withAppLocale
 import com.valency.octoprobe.ui.OctoProbeTheme
+import com.valency.octoprobe.ui.ProvideBounceOverscroll
 import com.valency.octoprobe.ui.HomeScreen
 import com.valency.octoprobe.ui.SettingsPage
 import com.valency.octoprobe.ui.SettingsScreen
@@ -162,6 +166,27 @@ class MainActivity : ComponentActivity() {
     private var overlayStarted = false
     private var pendingProvider: SplashScreenViewProvider? = null
 
+    /**
+     * App 内选的语言在 Activity 挂上去之前就生效：这里换掉 base context，
+     * 之后整棵视图树（包括 Compose 的 stringResource）读到的都是那份语言的资源。
+     */
+    override fun attachBaseContext(newBase: Context) {
+        AppSettings.init(newBase.applicationContext ?: newBase)
+        super.attachBaseContext(newBase.withAppLocale())
+    }
+
+    /**
+     * 切语言：与主题切换同一条路——先抓旧界面快照再重建，重建时跳过开场动画。
+     * 重建后 attachBaseContext 会按新语言建 resources，界面整体换成新语言。
+     */
+    fun applyLanguage(lang: AppLanguage) {
+        ThemeTransition.withSnapshot(this) {
+            AppSettings.updateLanguage(lang)
+            skipSplashOnce = true
+            recreate()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         contentReady = false
 
@@ -228,6 +253,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             OctoProbeTheme(darkTheme = dark) {
+              ProvideBounceOverscroll {
                 // 导航状态由 NavState 持有：重建后回到同一页，而不是被踢回首页
                 val showSettings = NavState.showSettings
                 val page = NavState.pageName?.let { n -> SettingsPage.entries.firstOrNull { it.name == n } }
@@ -286,6 +312,7 @@ class MainActivity : ComponentActivity() {
                         NavScreen.Home -> HomeScreen(onOpenSettings = { NavState.showSettings = true })
                     }
                 }
+              }
             }
         }
     }
